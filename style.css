@@ -137,9 +137,9 @@ footer{gap:12px;flex-wrap:wrap}
 
 .perspective:not(.model) .plate{touch-action:none;transform-origin:top left}.perspective.photo-focus:not(.model) .plate{transform:translate(var(--photoX,0),var(--photoY,0)) scale(var(--photoZoom,1))}.perspective.photo-drag .plate{transition:none}@media(prefers-reduced-motion:no-preference){.photo-ease:not(.model) .pin{transition:left .35s ease-out,top .35s ease-out}}
 
-.profile-sound{display:flex;align-items:center;gap:10px 13px;flex-wrap:wrap;margin-top:15px}
-.profile-sound[hidden]{display:none}
-.profile-sound button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 13px;color:#52351f;border:1px solid #78533566;border-radius:999px;font:600 12px/1.2 Arial,sans-serif}
-.profile-sound button:hover,.profile-sound.playing button{background:#ead9bf}
-.profile-sound button:focus-visible{outline:2px solid #784621;outline-offset:3px}
-.profile-sound .track-name{color:#694f35;font:italic 500 17px/1.2 CG,Georgia,serif}
+.profile-sound{display:grid;justify-items:start;gap:8px;margin-top:15px}
+.profile-tiktok{width:min(100%,240px);aspect-ratio:4/5;border:1px solid #78533566;border-radius:13px;overflow:hidden;background:#ead9bf}
+.profile-tiktok[hidden]{display:none}
+.profile-tiktok iframe{display:block;width:100%;height:100%;border:0}
+.profile-source{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;color:#52351f;font:600 12px/1.25 Arial,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.profile-source:focus-visible{outline:2px solid #784621;outline-offset:3px}
