@@ -1,40 +1,36 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#061a25">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agus Najib — Personal Portfolio</title>
-<link rel="icon" href="an.svg">
+<meta name="description" content="Agus Najib’s personal portfolio and passion for Indonesian Herex motorcycles.">
+<meta name="theme-color" content="#fae9d2"><link rel="icon" href="an.svg">
 <link rel="stylesheet" href="style.css">
+</head>
 <body>
 <main>
-<div id="sky"></div><div id="dust" aria-hidden="true"></div>
-<header>
-<a href="./" aria-label="Agus Najib"><img src="an.svg" width="60" height="54" alt="AN"></a>
-<nav><button data-panel="profile" data-id="Profil">Profile</button><button data-panel="contact" data-id="Kontak">Contact</button>
-<button id="language" aria-label="Bahasa Indonesia">ID</button></nav>
-</header>
-<section>
-<div class="label" data-id="Portofolio pribadi">Personal portfolio</div>
-<h1>Agus<br><i>Najib</i></h1>
-<button class="cta" data-panel="profile"><span data-id="Lihat profil">Explore profile</span><b>↗</b></button>
+<section id="home">
+<div class="scene"><canvas id="sand" aria-hidden="true"></canvas></div>
+<header><a href="#home" aria-label="Agus Najib"><img src="an.svg" width="55" height="38" alt="AN"></a>
+<nav><a href="#profile" data-id="Profil">Profile</a><a href="#garage" data-id="Garasi">Garage</a><a href="#contact" data-id="Kontak">Contact</a><button id="language" aria-label="Bahasa Indonesia">ID</button></nav></header>
+<div class="intro"><div class="label" data-id="Portofolio pribadi">Personal portfolio</div>
+<h1>Agus <i>Najib</i></h1>
+<a class="more" href="#profile"><span data-id="Lihat profil">Explore profile</span><span aria-hidden="true">↓</span></a></div>
+<div class="base"><div class="social"></div><button id="motion" aria-label="Pause animation"><span aria-hidden="true">Ⅱ</span></button></div>
 </section>
-<footer><div class="social"></div><span>© 2026 AGUS NAJIB</span></footer>
+<section id="profile">
+<figure><img loading="lazy" src="portrait.webp" width="1122" height="1402" alt="Agus Najib"></figure>
+<div class="bio"><div class="label" data-id="Profil">Profile</div>
+<h2>Agus <i>Najib</i></h2>
+<p data-id="Dalam memodifikasi motor, saya punya satu prinsip. Setiap perubahan harus punya alasan.">I follow one rule when customizing a bike. Every change needs a reason.</p>
+<blockquote data-id="“Tujuan hidup adalah untuk menjalaninya, untuk merasakan pengalaman sepenuhnya, untuk meraih pengalaman yang lebih baru dan lebih kaya dengan penuh semangat dan tanpa rasa takut.”">“The purpose of life is to live it, to taste experience to the utmost, to reach out eagerly and without fear for newer and richer experience.”</blockquote>
+<svg class="signature" viewBox="0 0 330 117" role="img" aria-label="Agus Najib">
+<path pathLength="1" d="M7 81Q30 78 67 16Q76 1 69 25L49 84Q48 90 55 85M14 66Q51 50 95 47M90 62C84 45 62 81 79 75L94 58C84 91 66 117 57 106S88 82 111 58C90 94 119 70 125 56Q112 87 139 63C152 49 139 49 139 55Q153 79 130 75L165 59M153 86L198 18Q203 10 200 26L185 81Q227 14 253 7M228 58C216 47 201 87 214 73L231 57Q215 91 251 55C244 76 228 112 218 104S254 76 270 55Q255 91 283 61C334 -12 282 31 277 74C301 39 306 70 285 75Q298 74 319 60M251 47l3 -3M270 47l3 -3M90 98Q206 77 320 88"/>
+</svg>
+</div></section>
+<section id="garage"><div><div class="label" data-id="Garasi">Garage</div><h2>Honda <i>MegaPro</i></h2><p data-id="Herex Indonesia · Hitam dan ungu">Indonesian Herex · Black and violet</p>
+<button id="rev"><span class="meter"></span><span id="rpm">1,200</span> RPM <b data-id="Gas ↗">Rev ↗</b></button></div>
+<div class="frame"><img loading="lazy" src="bike.webp" alt="Honda MegaPro Herex"><canvas id="wheels" width="669" height="724" aria-hidden="true"></canvas></div></section>
 </main>
-<dialog id="profile" aria-labelledby="name">
-<form method="dialog"><button aria-label="Close">×</button></form>
-<img src="an.svg" alt="AN" width="95">
-<div class="label" data-id="Profil">Profile</div>
-<h2 id="name">Agus Najib</h2>
-<p data-id="Selamat datang di halaman pribadi saya. Di sini kamu bisa menemukan profil dan tautan sosial saya.">Welcome to my personal page. Here you’ll find my profile and social links.</p>
-<button class="cta" data-panel="contact"><span data-id="Kontak">Contact</span><b>↗</b></button>
-</dialog>
-<dialog id="contact" aria-labelledby="connect">
-<form method="dialog"><button aria-label="Close">×</button></form>
-<div class="label">Agus Najib</div>
-<h2 id="connect" data-id="Kontak">Contact</h2>
-<div class="social"></div>
-<p id="notice" data-id="Tautan kontak belum tersedia.">Contact links are coming soon.</p>
-</dialog>
-<script src="app.js"></script>
-</body></html>
+<footer id="contact"><div class="label" data-id="Kontak">Contact</div><div class="social"></div><a href="#home" aria-label="Back to top">↑</a></footer>
+<script src="app.js"></script></body></html>
