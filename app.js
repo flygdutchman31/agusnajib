@@ -217,7 +217,12 @@ const loader=new IntersectionObserver(([entry])=>{
  document.head.append(script)
  }
  if(document.createElement('canvas').getContext('webgl2')||document.createElement('canvas').getContext('webgl')){
- loadScript('three.min.js',()=>loadScript('viewer.js',()=>{if(!pick('.model'))fallback()}))
+ loadScript('three.min.js',()=>loadScript('viewer.js?v=2',()=>{if(!pick('.model'))fallback()}))
  }else fallback()
 },{rootMargin:'600px'});
 loader.observe(project);
+const markers=pick('#markers');
+markers.onclick=()=>{
+ const clean=plate.parentElement.classList.toggle('clean');
+ markers.setAttribute('aria-pressed',String(!clean));
+};

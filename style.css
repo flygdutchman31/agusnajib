@@ -127,3 +127,8 @@ footer{gap:12px;flex-wrap:wrap}
 .wa:after,.footWA:after{content:"";width:7px;height:7px;margin-left:12px;border-top:1.5px solid;border-right:1.5px solid;transform:rotate(45deg)}
 @media(max-width:480px){.model .pin{width:31px;height:31px;min-height:31px}}
 #turn:focus-visible{outline:2px solid #57381f;outline-offset:-3px}
+#markers{font-size:12px;padding:0 12px}
+#markers:before{content:"";width:8px;height:8px;border:1px solid currentColor;border-radius:50%;margin-right:6px}
+#markers[aria-pressed=true]:before{background:#f8cc92}
+.perspective.clean .pins{visibility:hidden}
+@media(max-width:380px){#project .bar button{padding-inline:9px}}
