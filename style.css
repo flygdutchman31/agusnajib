@@ -8,11 +8,11 @@ a:hover,button:hover{opacity:.72}
 #home{min-height:100svh;position:relative;isolation:isolate;display:flex;flex-direction:column;background:#fbead4;padding:0 var(--pad)}
 .scene{position:absolute;inset:0;background:linear-gradient(transparent 79%,#351e0ca6),url(dunes.webp) 69% center/cover;z-index:-1}
 #sand{position:absolute;width:100%;height:47%;bottom:0}
-header,nav,.base,.social,footer,.label,.more,#rev{display:flex;align-items:center}
+header,nav,.base,.social,footer,.label,.more{display:flex;align-items:center}
 header,.base,footer{justify-content:space-between}
 header,.base{min-height:clamp(76px,12svh,124px)}
-nav{gap:3.4vw;font-size:14px}
-#language,#motion,footer>a{width:44px;border:1px solid #3523117a;border-radius:100%;font-size:12px}
+nav{gap:3vw;font-size:14px}
+#language,footer>a{width:44px;border:1px solid #3523117a;border-radius:100%;font-size:12px}
 .intro{margin:auto 0;padding:30px 0 6vh}
 .label,.more{font:500 11px Arial;letter-spacing:.2em;text-transform:uppercase;gap:16px}
 .label:before{content:'';width:38px;height:1px;background:currentColor}
@@ -22,37 +22,29 @@ h1 i{display:block;margin-left:.48em}
 .more{width:fit-content;border-bottom:1px solid;gap:36px;letter-spacing:.14em}
 .more span+span{font-size:20px}
 .base{color:white;text-shadow:0 1px 6px #54361a}
-#motion,footer>a{border-color:#fff9;font-size:17px}
+footer>a{border-color:#fff9;font-size:17px}
 .social{gap:30px;font-size:14px}
 .social a{gap:9px}
 .social svg{fill:currentColor;width:17px;height:17px}
-#profile,#garage{display:grid;grid-template-columns: minmax(0,410px) minmax(0,540px);gap:9vw;align-items:center;justify-content:center;padding:10vw var(--pad)}
+#profile,#vision{display:grid;grid-template-columns: minmax(0,410px) minmax(0,540px);gap:9vw;align-items:center;justify-content:center;padding:10vw var(--pad)}
 figure img{display:block;width:100%;height:auto}
 h2{font-size:clamp(52px,6vw,100px);margin:.42em 0 .4em}
 p{line-height:1.7;max-width:41ch;font-size:16px}
 blockquote{border-top:1px solid #40260d45;padding-top:26px;margin-top:26px;font:italic clamp(25px,2.2vw,38px)/1.16 CG,Georgia,serif;text-wrap:pretty}
 .signature{display:block;width:210px;margin-top:16px;stroke:currentColor;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
-#garage,footer{background:#271f19;color:#faf1dc}
-#garage{grid-template-columns:minmax(0,540px) minmax(0,420px)}
-.frame{aspect-ratio:669/724;position:relative;overflow:hidden;width:100%}
-.frame img{position:absolute;width:106.12855%;top:-69.06077%;left:-3.58744%}
-#wheels{position:absolute;inset:0;width:100%;height:100%}
-#rev{font:14px monospace;gap:9px}
-#rev b{color:#edc588}
-.meter{width:clamp(70px,12vw,160px);height:14px;background:#ffffff30;mask-image:repeating-linear-gradient(90deg,black 0 5%,transparent 5% 7%)}
-.meter:after{content:'';display:block;height:100%;background:#edc588;transform-origin:left;transform:scaleX(var(--level,.14))}
+#vision,footer{background:#271f19;color:#faf1dc}
 footer{padding:28px var(--pad);border-top:1px solid #fff4}
 @media(max-aspect-ratio:1/1){
 .scene{top:35%;background:linear-gradient(#fbead4,transparent 16%,transparent 71%,#351e0cbb),url(dunes.webp) 86% center/cover}
 header{min-height:76px}header img{width:41px}
-nav{font-size:13px;gap:4vw}
+nav{font-size:13px;gap:3vw}
 .intro{margin:3svh 0 auto;padding:0}
 h1{font-size:min(19.3vw,12svh);margin:.26em 0 .18em}
 h1 i{display:inline;margin:0}
 .label,.more{font-size:10px}
 .base{min-height:80px}
 .social{gap:18px;font-size:13px}
-#profile,#garage{grid-template-columns:min(100%,500px);gap:40px;padding:70px 8vw}
+#profile,#vision{grid-template-columns:min(100%,500px);gap:40px;padding:70px 8vw}
 footer .label{display:none}
 }
 @media(max-height:650px) and (orientation:portrait){.intro{margin-top:0}.scene{top:39%}}
@@ -65,3 +57,8 @@ html{scroll-behavior:smooth}
 @keyframes lift{from{transform:translateY(12px);opacity:0}}
 }
 @media(min-aspect-ratio:1001/1000){h1{line-height:1.04;font-size:min(13vw,18svh)}h1 i{margin-left:.63em}}
+#vision{grid-template-columns:repeat(2,minmax(0,480px));align-items:start;padding-block:clamp(64px,8vw,130px)}
+#vision h2{color:#ecc897;font-style:italic;font-size:clamp(50px,5vw,80px);margin:0 0 28px}
+#vision p{border-top:1px solid #ecc89755;padding-top:24px;margin:0;max-width:none;line-height:1.8}
+@media(max-width:800px){#vision{grid-template-columns:minmax(0,500px);gap:48px}}
+@media(max-width:400px){nav{font-size:12px;gap:2.6vw}header img{width:34px}}
