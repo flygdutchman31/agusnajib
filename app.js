@@ -217,7 +217,7 @@ const loader=new IntersectionObserver(([entry])=>{
  document.head.append(script)
  }
  if(document.createElement('canvas').getContext('webgl2')||document.createElement('canvas').getContext('webgl')){
- loadScript('three.min.js',()=>loadScript('viewer.js?v=focus-1',()=>{if(!pick('.model'))fallback()}))
+ loadScript('three.min.js',()=>loadScript('viewer.js?v=focus-2',()=>{if(!pick('.model'))fallback()}))
  }else fallback()
 },{rootMargin:'600px'});
 loader.observe(project);
@@ -232,6 +232,14 @@ markers.onclick=()=>{
  const host=plate.parentElement,pins=[...pick('.pins').children],touches=new Map();
  const limit=(x,min,max)=>Math.min(max,Math.max(min,x));
  const isPhoto=()=>!host.classList.contains('model');
+ const hint=pick('#view-hint'),modelNote=hint.nextElementSibling;
+ function modeCopy(){
+  const photo=isPhoto();
+  hint.dataset.en=photo?'Pinch to zoom. Tap a pin to focus.':'Drag to rotate, pinch to zoom. Tap a pin to focus.';
+  hint.dataset.id=photo?'Cubit untuk zoom. Ketuk titik untuk fokus.':'Geser untuk memutar, cubit untuk zoom. Ketuk titik untuk fokus.';
+  hint.textContent=hint.dataset[document.documentElement.lang==='id'?'id':'en'];
+  modelNote.hidden=photo;
+ }
  let z=1,x=50,y=50,pinch=null,frame=0;
  function paint(animate=false){
   if(!isPhoto())return;
@@ -251,7 +259,7 @@ markers.onclick=()=>{
  }
  function reset(){z=1;x=y=50;paint(true)}
  const dist=()=>{const [a,b]=touches.values();return Math.hypot(a.x-b.x,a.y-b.y)};
- new MutationObserver(()=>{if(isPhoto())reset();else{pinch=null;touches.clear()}})
+ new MutationObserver(()=>{modeCopy();if(isPhoto())reset();else{pinch=null;touches.clear()}})
   .observe(pick('#view2'),{attributes:true,attributeFilter:['aria-pressed']});
  project.addEventListener('click',e=>{
   if(!isPhoto())return;
@@ -281,5 +289,5 @@ markers.onclick=()=>{
  for(const type of ['pointerup','pointercancel','lostpointercapture'])plate.addEventListener(type,e=>{
   touches.delete(e.pointerId);pinch=null;if(!touches.size)host.classList.remove('photo-drag');
  });
- paint();
+ modeCopy();paint();
 })();
