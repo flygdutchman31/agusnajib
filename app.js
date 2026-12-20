@@ -211,13 +211,13 @@ if(bikePhoto.complete)fillLens();else bikePhoto.addEventListener("load",fillLens
 const loader=new IntersectionObserver(([entry])=>{
  if(!entry.isIntersecting)return;
  loader.disconnect();
- const fallback=()=>{pick('#view3').hidden=true;pick('#view3').style.display='none';pick('.caption span').textContent='';pick('.caption span').removeAttribute('data-id')};
+ const fallback=()=>{pick('#view3').hidden=true;pick('#view3').style.display='none';};
  function loadScript(src,done){
  const script=document.createElement('script');script.src=src;script.onload=done;script.onerror=fallback;
  document.head.append(script)
  }
  if(document.createElement('canvas').getContext('webgl2')||document.createElement('canvas').getContext('webgl')){
- loadScript('three.min.js',()=>loadScript('viewer.js?v=2',()=>{if(!pick('.model'))fallback()}))
+ loadScript('three.min.js',()=>loadScript('viewer.js?v=focus-1',()=>{if(!pick('.model'))fallback()}))
  }else fallback()
 },{rootMargin:'600px'});
 loader.observe(project);
@@ -226,3 +226,60 @@ markers.onclick=()=>{
  const clean=plate.parentElement.classList.toggle('clean');
  markers.setAttribute('aria-pressed',String(!clean));
 };
+
+// Keep part zoom available even when WebGL is unavailable.
+(()=>{
+ const host=plate.parentElement,pins=[...pick('.pins').children],touches=new Map();
+ const limit=(x,min,max)=>Math.min(max,Math.max(min,x));
+ const isPhoto=()=>!host.classList.contains('model');
+ let z=1,x=50,y=50,pinch=null,frame=0;
+ function paint(animate=false){
+  if(!isPhoto())return;
+  host.classList.toggle('photo-focus',z>1.001);
+  host.classList.toggle('photo-ease',animate&&!reduce.matches);
+  host.classList.toggle('photo-drag',!animate&&touches.size>0);
+  const offset=c=>limit(50-c*z,100*(1-z),0),tx=offset(x),ty=offset(y);
+  plate.style.setProperty('--photoZoom',z);
+  plate.style.setProperty('--photoX',tx+'%');plate.style.setProperty('--photoY',ty+'%');
+  pins.forEach((pin,i)=>{
+   const [px,py]=parts[i],u=px*z+tx,v=py*z+ty;
+   pin.hidden=u<4||u>96||v<6||v>94;
+   pin.style.left=u+'%';pin.style.top=v+'%';
+  });
+  pick('#zoom-in').disabled=z>=2.9;pick('#zoom-out').disabled=z<=1;
+  pick('#degree').hidden=false;pick('#degree').textContent=Math.round(z*100)+'%';
+ }
+ function reset(){z=1;x=y=50;paint(true)}
+ const dist=()=>{const [a,b]=touches.values();return Math.hypot(a.x-b.x,a.y-b.y)};
+ new MutationObserver(()=>{if(isPhoto())reset();else{pinch=null;touches.clear()}})
+  .observe(pick('#view2'),{attributes:true,attributeFilter:['aria-pressed']});
+ project.addEventListener('click',e=>{
+  if(!isPhoto())return;
+  const pin=e.target.closest('[data-part]');
+  if(pin){const item=parts[Number(pin.dataset.part)];if(!item)return;[x,y]=item;z=2.15;paint(true)}
+  else if(e.target.closest('#reset'))reset();
+  else if(e.target.closest('#zoom-in,#zoom-out')){
+   z=limit(z*(e.target.closest('#zoom-in')?1.23:1/1.23),1,2.9);
+   if(z===1)x=y=50;
+   paint(true);
+  }
+ });
+ plate.addEventListener('pointerdown',e=>{
+  if(!isPhoto()||e.pointerType!=='touch'||touches.size>=2)return;
+  plate.setPointerCapture(e.pointerId);
+  touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(touches.size===2)pinch={distance:Math.max(12,dist()),zoom:z};
+ });
+ plate.addEventListener('pointermove',e=>{
+  const p=touches.get(e.pointerId);if(!p||!isPhoto())return;
+  p.x=e.clientX;p.y=e.clientY;
+  if(pinch&&touches.size===2){
+   z=limit(pinch.zoom*dist()/pinch.distance,1,2.9);
+   if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint()});
+  }
+ });
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])plate.addEventListener(type,e=>{
+  touches.delete(e.pointerId);pinch=null;if(!touches.size)host.classList.remove('photo-drag');
+ });
+ paint();
+})();

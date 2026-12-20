@@ -364,81 +364,137 @@ const shadow=new T.MeshBasicMaterial({transparent:true,map:new T.CanvasTexture(i
 for(const [x,w,d] of [[0,3.8,1.15],[-1.04,1,.32],[1.04,1,.32],[-1.04,.52,.13],[1.04,.52,.13],[-.31,.22,.14]]){
  const mesh=new T.Mesh(new T.PlaneGeometry(w,d),shadow);mesh.rotation.x=-pi/2;mesh.position.set(x,-.003,x===-.31?.34:0);group.add(mesh)
 }
-let angle=-.245,active=true,drag=null,raf=0,speed=0,goal=null,prev=0;
-// Combine labels and hardware without allocating new vectors in the render loop.
+// Only render while the camera moves or the view changes.
+const startAngle=-.245, startTarget=V(0,.86,0);
 const anchors=[[-.692,.54,.312],[-.85,.955,.21],[-1.33,.295,.037],[.897,.56,.154],[1.49,.32,.015],[.6,1.62,.374]];
-const mirrored=[1,2,4,5],control=document.querySelector('#degree'),projected=new T.Vector3();
+const mirrored=new Set([1,2,4,5]), order=[0,1,2,3,4,5];
+const partAngles=[-.30,-.28,-.39,.28,.49,.33];
+const control=document.querySelector('#degree'),zoomIn=document.querySelector('#zoom-in'),zoomOut=document.querySelector('#zoom-out');
+const target=startTarget.clone(),projected=V(),pointers=new Map(),placed=[];
+const clamp=(v,min,max)=>T.MathUtils.clamp(v,min,max);
+const minZoom=1,maxZoom=2.9;
+let angle=startAngle,zoom=1,active=true,raf=0,speed=0,goal=null,last=0,pinch=null,zoomLabel='';
+let visible=true;
 function draw(){
- if(!active)return;
- cam.aspect=canvas.clientWidth/canvas.clientHeight;
- const distance=(3.93+.47*Math.sin(angle)**2)*Math.max(1,1.77/cam.aspect);
- cam.position.set(distance*Math.sin(angle),.85+distance*.162,distance*Math.cos(angle));
- cam.lookAt(0,.86-.045*Math.sin(angle)**2,0);cam.updateProjectionMatrix();renderer.render(scene,cam);
- control.textContent=(Math.round(angle*180/pi)%360+360)%360+'°';
- const placed=[];
- for(const i of [selected,...[0,1,2,3,4,5].filter(i=>i!==selected)]){
-  const [x,y,z]=anchors[i],side=Math.cos(angle),both=mirrored.includes(i);
+ if(!active||!visible||!canvas.clientWidth||!canvas.clientHeight)return;
+ const width=canvas.clientWidth,height=canvas.clientHeight;
+ cam.aspect=width/height;
+ const base=(3.93+.47*Math.sin(angle)**2)*Math.max(1,1.77/cam.aspect);
+ const distance=base/zoom;
+ cam.position.set(target.x+distance*Math.sin(angle),target.y+distance*.162,target.z+distance*Math.cos(angle));
+ cam.lookAt(target);cam.updateProjectionMatrix();renderer.render(scene,cam);
+ const value=(Math.round(angle*180/pi)%360+360)%360+'° · '+Math.round(zoom*100)+'%';
+ if(value!==zoomLabel){control.textContent=zoomLabel=value}
+ zoomOut.disabled=zoom<=minZoom+.002;zoomIn.disabled=zoom>=maxZoom-.002;
+ placed.length=0;
+ function layout(i){
+  const [x,y,z]=anchors[i],side=Math.cos(angle),both=mirrored.has(i);
   projected.set(x,y,both&&side<0?-z:z).project(cam);
-  const px=(projected.x+1)*50,py=(1-projected.y)*50;
-  const pin=pins[i];
-  let hide=(!both&&side<.12)||(Math.abs(side)<.31&&x*Math.sin(angle)<0);
-  if(placed.some(([a,b])=>Math.hypot((px-a)*canvas.clientWidth/100,(py-b)*canvas.clientHeight/100)<(canvas.clientWidth<500?27:38)))hide=true;
-  pin.hidden=hide;
-  if(!hide){pin.style.left=px+'%';pin.style.top=py+'%';placed.push([px,py])}
+  const px=(projected.x+1)*width/2,py=(1-projected.y)*height/2;
+  let hide=px<17||px>width-17||py<17||py>height-17||projected.z>1||
+   (!both&&side<.12)||(Math.abs(side)<.31&&x*Math.sin(angle)<0);
+  if(!hide&&placed.some(([a,b])=>Math.hypot(px-a,py-b)<(width<500?36:42)))hide=true;
+  const pin=pins[i];pin.hidden=hide;
+  if(!hide){pin.style.left=px+'px';pin.style.top=py+'px';placed.push([px,py])}
  }
+ layout(selected);for(const i of order)if(i!==selected)layout(i);
 }
 function resize(){
- const ratio=Math.min(devicePixelRatio,host.clientWidth<500?2:1.5,1200/host.clientWidth);
+ if(!active||!visible||!host.clientWidth||!host.clientHeight)return;
+ const ratio=Math.min(devicePixelRatio,host.clientWidth<500?1.75:1.5,1200/host.clientWidth);
  renderer.setSize(Math.round(host.clientWidth*ratio),Math.round(host.clientHeight*ratio),false);draw();
 }
 function step(now){
- raf=0;const dt=Math.min(38,now-prev||16);prev=now;
- if(goal!==null){
-  const delta=goal-angle;
-  angle+=delta*(1-Math.exp(-dt/86));
-  if(Math.abs(delta)<.003||reduce.matches){angle=goal;goal=null}
- }else if(!drag){angle+=speed*dt;speed*=Math.exp(-dt/175)}
- draw();if(goal!==null||(!drag&&Math.abs(speed)>.00013))schedule();
+ raf=0;if(!active||!visible)return;
+ const dt=Math.min(38,last?now-last:16);last=now;
+ if(goal){
+  const mix=reduce.matches?1:1-Math.exp(-dt/86);
+  angle+=(goal.angle-angle)*mix;zoom+=(goal.zoom-zoom)*mix;target.lerp(goal.target,mix);
+  if(mix===1||(Math.abs(goal.angle-angle)<.002&&Math.abs(goal.zoom-zoom)<.003&&target.distanceToSquared(goal.target)<.000004)){
+   angle=goal.angle;zoom=goal.zoom;target.copy(goal.target);goal=null;
+  }
+ }else if(!pointers.size&&Math.abs(speed)>.00013){angle+=speed*dt;speed*=Math.exp(-dt/175)}
+ draw();
+ if(goal||(!pointers.size&&Math.abs(speed)>.00013))schedule();else last=0;
 }
-function schedule(){if(!raf)raf=requestAnimationFrame(step)}
-function aim(a){speed=0;goal=angle+Math.atan2(Math.sin(a-angle),Math.cos(a-angle));schedule()}
-canvas.onpointerdown=e=>{
- if(drag||e.button!==0)return;
+function schedule(){if(!raf&&active&&visible)raf=requestAnimationFrame(step)}
+function aim(a,z=goal?.zoom??zoom,t=goal?.target??target){
+ speed=0;goal={angle:angle+Math.atan2(Math.sin(a-angle),Math.cos(a-angle)),zoom:clamp(z,minZoom,maxZoom),target:t.clone()};schedule();
+}
+function nudge(factor){
+ const z=clamp((goal?.zoom??zoom)*factor,minZoom,maxZoom);
+ aim(goal?.angle??angle,z,z===minZoom?startTarget:(goal?.target??target));
+}
+function focusPart(i){
+ if(!anchors[i])return;
+ // Move the orbit target to the selected physical anchor, not its screen overlay.
+ const z=canvas.clientWidth<500?2.1:2.35;
+ aim(partAngles[i],z,V(...anchors[i]));
+}
+function gap(){
+ const [p,q]=pointers.values();return Math.hypot(p.x-q.x,p.y-q.y);
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(e.button!==0||pointers.size>=2)return;
  canvas.setPointerCapture(e.pointerId);speed=0;goal=null;
- drag={id:e.pointerId,x:e.clientX,t:e.timeStamp}
-};
-canvas.onpointermove=e=>{
- if(!drag||e.pointerId!==drag.id)return;
- const shift=(drag.x-e.clientX)*5.1/canvas.clientWidth;
- angle+=shift;speed=reduce.matches?0:T.MathUtils.clamp(shift/Math.max(12,e.timeStamp-drag.t),-.006,.006);
- drag.x=e.clientX;drag.t=e.timeStamp;schedule()
-};
-canvas.onlostpointercapture=e=>{
- if(!drag||e.pointerId!==drag.id)return;
- if(performance.now()-drag.t>80)speed=0;drag=null;schedule()
-};
-canvas.onkeydown=e=>{
- if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();aim(angle+(e.key==='ArrowRight'?1:-1)*pi/6)}
-};
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp,type:e.pointerType});
+ if(pointers.size===2){
+  const [p,q]=pointers.values();if(p.type==='touch'&&q.type==='touch')pinch={start:Math.max(12,gap()),zoom,startTarget:target.clone()};
+ }
+});
+canvas.addEventListener('pointermove',e=>{
+ const p=pointers.get(e.pointerId);if(!p)return;
+ const shift=(p.x-e.clientX)*5.1/Math.max(canvas.clientWidth,1);
+ const elapsed=Math.max(12,e.timeStamp-p.t);
+ p.x=e.clientX;p.y=e.clientY;p.t=e.timeStamp;
+ if(pinch&&pointers.size===2){
+  zoom=clamp(pinch.zoom*gap()/pinch.start,minZoom,maxZoom);speed=0;
+  const mix=zoom<pinch.zoom?clamp((zoom-1)/Math.max(.001,pinch.zoom-1),0,1):1;
+  target.copy(startTarget).lerp(pinch.startTarget,mix);
+ }else if(pointers.size===1){
+  angle+=shift;speed=reduce.matches?0:clamp(shift/elapsed,-.006,.006);
+ }
+ schedule();
+});
+function release(e){
+ const p=pointers.get(e.pointerId);if(!p)return;
+ if(pinch||pointers.size>1||e.type==='pointercancel'||e.timeStamp-p.t>80)speed=0;
+ pointers.delete(e.pointerId);pinch=null;schedule();
+}
+for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,release);
+canvas.addEventListener('keydown',e=>{
+ if(!['ArrowLeft','ArrowRight','+','=','-','0','Home'].includes(e.key))return;
+ e.preventDefault();
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight')aim(angle+(e.key==='ArrowRight'?1:-1)*pi/6);
+ else if(e.key==='0'||e.key==='Home')aim(startAngle,1,startTarget);
+ else nudge(e.key==='-'?1/1.23:1.23);
+});
+zoomIn.onclick=()=>nudge(1.23);zoomOut.onclick=()=>nudge(1/1.23);
 document.querySelector('#ccw').onclick=()=>aim(angle-pi/4);
 document.querySelector('#cw').onclick=()=>aim(angle+pi/4);
-document.querySelector('#reset').onclick=()=>aim(-.245);
+document.querySelector('#reset').onclick=()=>aim(startAngle,1,startTarget);
 function mode(on){
- active=on;control.hidden=!on;host.classList.toggle('model',on);
+ active=on;control.hidden=false;host.classList.toggle('model',on);
  document.querySelector('#view3').setAttribute('aria-pressed',String(on));
  document.querySelector('#view2').setAttribute('aria-pressed',String(!on));
- if(on)resize();
- else pins.forEach((pin,i)=>{pin.hidden=false;pin.style.left=parts[i][0]+'%';pin.style.top=parts[i][1]+'%'})
+ if(on){zoomLabel="";resize()}
+ else{
+  if(raf)cancelAnimationFrame(raf);raf=0;speed=0;goal=null;pinch=null;pointers.clear();
+  pins.forEach((pin,i)=>{pin.hidden=false;pin.style.left=parts[i][0]+'%';pin.style.top=parts[i][1]+'%'});
+ }
 }
 document.querySelector('#view3').onclick=()=>mode(true);
 document.querySelector('#view2').onclick=()=>mode(false);
 project.addEventListener('click',e=>{
  const btn=e.target.closest('[data-part]');
- if(!btn||!active)return;
- if(btn.classList.contains('choice'))aim([-.44,-.25,-.65,.46,.66,.34][+btn.dataset.part]);
- else draw()
+ if(btn&&active)focusPart(Number(btn.dataset.part));
 });
 mode(true);new ResizeObserver(resize).observe(host);
+const onScreen=new IntersectionObserver(([entry])=>{
+ visible=entry.isIntersecting;
+ if(visible){resize();if(goal)schedule()}else{speed=0;last=0;if(raf)cancelAnimationFrame(raf);raf=0}
+},{rootMargin:'80px'});
+onScreen.observe(host);
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();mode(false)});
 canvas.addEventListener('webglcontextrestored',()=>mode(true));
 })();

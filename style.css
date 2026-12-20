@@ -115,10 +115,10 @@ footer{gap:12px;flex-wrap:wrap}
 .bar [aria-pressed=true]{background:#36271c;color:white}
 #degree{margin-left:auto;font:14px monospace}
 .perspective{overflow:hidden;border-radius:8px;background:radial-gradient(ellipse at 54% 36%,#fff9ec,#d5c2a8);aspect-ratio:1.5}
-#turn{width:100%;height:100%;cursor:grab;display:none;touch-action:pan-y}
+#turn{width:100%;height:100%;cursor:grab;display:none;touch-action:none}
 #turn:active{cursor:grabbing}
 .model #turn{display:block}
-.model .plate,.pin[hidden],.perspective:not(.model)+.turnbar{display:none}
+.model .plate,.pin[hidden],.perspective:not(.model)+.turnbar #ccw,.perspective:not(.model)+.turnbar #cw{display:none}
 .turnbar{justify-content:center;margin:14px 0 0}
 .pins{pointer-events:none}
 .pin{pointer-events:auto}
@@ -132,3 +132,7 @@ footer{gap:12px;flex-wrap:wrap}
 #markers[aria-pressed=true]:before{background:#f8cc92}
 .perspective.clean .pins{visibility:hidden}
 @media(max-width:380px){#project .bar button{padding-inline:9px}}
+
+.turnbar button{min-width:44px;min-height:44px}.turnbar button:disabled{opacity:.45;cursor:default}.turnbar #reset{padding-inline:8px} @media(max-width:380px){.turnbar{gap:3px}.turnbar #reset{padding-inline:5px}}
+
+.perspective:not(.model) .plate{touch-action:none;transform-origin:top left}.perspective.photo-focus:not(.model) .plate{transform:translate(var(--photoX,0),var(--photoY,0)) scale(var(--photoZoom,1))}.perspective.photo-drag .plate{transition:none}@media(prefers-reduced-motion:no-preference){.photo-ease:not(.model) .pin{transition:left .35s ease-out,top .35s ease-out}}
