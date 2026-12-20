@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agus Najib — Personal Portfolio</title>
-<meta name="description" content="Agus Najib’s personal portfolio and passion for Indonesian Herex motorcycles.">
+<meta name="description" content="Agus Najib • Motorcycle and spare parts trading in Indonesia.">
 <meta name="theme-color" content="#fae9d2"><link rel="icon" href="an.svg">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -13,7 +13,7 @@
 <div class="scene"><canvas id="sand" aria-hidden="true"></canvas></div>
 <header><a href="#home" aria-label="Agus Najib"><img src="an.svg" width="55" height="38" alt="AN"></a>
 <nav><a href="#profile" data-id="Profil">Profile</a><a href="#project" data-id="Proyek">Project</a><a href="#vision" data-id="Visi &amp; Misi">Vision &amp; Mission</a><a href="#contact" data-id="Kontak">Contact</a><button id="language" aria-label="Bahasa Indonesia">ID</button></nav></header>
-<div class="intro"><div class="label" data-id="Portofolio pribadi">Personal portfolio</div>
+<div class="intro"><div class="label" data-id="Jual beli motor &amp; suku cadang">Motorcycles &amp; spare parts</div>
 <h1>Agus <i>Najib</i></h1>
 <a class="more" href="#profile"><span data-id="Lihat profil">Explore profile</span><span aria-hidden="true">↓</span></a></div>
 <div class="base"><div class="social"></div></div>
@@ -22,8 +22,8 @@
 <figure><img loading="lazy" src="portrait.webp" width="1122" height="1402" alt="Agus Najib"></figure>
 <div class="bio"><div class="label" data-id="Profil">Profile</div>
 <h2>Agus <i>Najib</i></h2>
-<p data-id="Dalam memodifikasi motor, saya punya satu prinsip. Setiap perubahan harus punya alasan.">I follow one rule when customizing a bike. Every change needs a reason.</p>
-<blockquote data-id="“Tujuan hidup adalah untuk menjalaninya, untuk merasakan pengalaman sepenuhnya, untuk meraih pengalaman yang lebih baru dan lebih kaya dengan penuh semangat dan tanpa rasa takut.”">“The purpose of life is to live it, to taste experience to the utmost, to reach out eagerly and without fear for newer and richer experience.”</blockquote>
+<p data-id="Saya Agus Najib. Saya melayani jual beli motor dan suku cadang. Mau menjual motor, mencari unit, atau menanyakan ketersediaan part? Kirim foto dan detailnya lewat WhatsApp.">I’m Agus Najib. I buy and sell motorcycles and spare parts. Looking for a bike, selling yours, or checking parts availability? Send me the details on WhatsApp.</p>
+<a class="wa" href="https://wa.me/6287895217012" target="_blank" rel="noopener noreferrer">WhatsApp · +62 878-9521-7012</a><blockquote data-id="“Tujuan hidup adalah untuk menjalaninya, untuk merasakan pengalaman sepenuhnya, untuk meraih pengalaman yang lebih baru dan lebih kaya dengan penuh semangat dan tanpa rasa takut.”">“The purpose of life is to live it, to taste experience to the utmost, to reach out eagerly and without fear for newer and richer experience.”</blockquote>
 <svg class="signature" viewBox="0 0 330 117" role="img" aria-label="Agus Najib">
 <path pathLength="1" d="M7 81Q30 78 67 16Q76 1 69 25L49 84Q48 90 55 85M14 66Q51 50 95 47M90 62C84 45 62 81 79 75L94 58C84 91 66 117 57 106S88 82 111 58C90 94 119 70 125 56Q112 87 139 63C152 49 139 49 139 55Q153 79 130 75L165 59M153 86L198 18Q203 10 200 26L185 81Q227 14 253 7M228 58C216 47 201 87 214 73L231 57Q215 91 251 55C244 76 228 112 218 104S254 76 270 55Q255 91 283 61C334 -12 282 31 277 74C301 39 306 70 285 75Q298 74 319 60M251 47l3 -3M270 47l3 -3M90 98Q206 77 320 88"/>
 </svg>
@@ -32,19 +32,20 @@
 <div class="label" data-id="Proyek modifikasi">Custom build</div>
 <h2 id="projectTitle">Honda <i>MegaPro</i></h2>
 <div class="exhibit">
-<div class="perspective"><div class="plate">
+<div><div class="bar"><button id="view3" aria-pressed="false">3D · 360°</button><button id="view2" aria-pressed="true" data-id="Foto">Photo</button><span id="degree"></span></div>
+<div class="perspective"><canvas id="turn" tabindex="0" aria-label="Honda MegaPro 360°"></canvas><div class="plate">
 <img width="1536" height="1024" loading="lazy" decoding="async" src="megapro.webp" alt="Honda MegaPro">
 </div><div class="pins">
 </div></div>
+<div class="bar turnbar"><button id="ccw" aria-label="Rotate left">←</button><button id="reset" data-id="Sudut awal">Reset view</button><button id="cw" aria-label="Rotate right">→</button></div></div>
 <div class="specs">
 <div class="info" aria-live="polite">
 <div class="lens" aria-hidden="true"></div><div class="kind"></div>
 <h3></h3><div class="brand"></div>
 <p></p></div>
-<div class="choices"></div>
+<div class="choices"></div><a class="wa" id="ask" href="https://wa.me/6287895217012" target="_blank" rel="noopener noreferrer" data-id="Tanya part via WhatsApp">Ask about this part</a>
 </div></div>
-<div class="caption"><span data-id="Sentuh titik pada foto untuk melihat detail komponen.">Tap a point on the photo to explore the parts.</span><span data-id="Foto disunting dengan AI">AI-edited photo</span></div>
-</section>
+<div class="caption"><span data-id="Geser untuk memutar. Ketuk titik atau pilih komponen.">Drag to rotate. Tap a point or choose a part.</span><span data-id="Model 3D perkiraan · Foto disunting dengan AI">Approximate 3D model · AI-edited photo</span></div></section>
 <section id="vision">
 <div><h2 data-id="Visi">Vision</h2>
 <p data-id="Saya ingin membangun gaya modifikasi yang punya ciri khas, tetap nyaman dikendarai, dan mencerminkan pribadi pemiliknya.">I want to develop a signature style of motorcycle customization that keeps each bike comfortable to ride and true to its owner.</p></div>
@@ -52,5 +53,5 @@
 <p data-id="Dalam setiap proyek, saya mulai dengan memahami kebutuhan pengendara. Saya memilih komponen sesuai fungsinya, merapikan setiap detail, dan berbagi pelajaran dengan sesama pencinta motor.">I start each project by understanding what the rider needs. I choose parts for a reason, refine the details, and share what I learn with fellow riders.</p></div>
 </section>
 </main>
-<footer id="contact"><div class="label" data-id="Kontak">Contact</div><div class="social"></div><a href="#home" aria-label="Back to top">↑</a></footer>
+<footer id="contact"><a class="footWA" href="https://wa.me/6287895217012" target="_blank" rel="noopener noreferrer">WhatsApp</a><div class="label" data-id="Kontak">Contact</div><div class="social"></div><a href="#home" aria-label="Back to top">↑</a></footer>
 <script src="app.js"></script></body></html>

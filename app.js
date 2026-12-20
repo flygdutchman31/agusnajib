@@ -170,6 +170,7 @@ function showPart(i,motion=true){
  selected=i;
  const id=document.documentElement.lang==='id',part=parts[i];
  const title=p=>p[id?4:3];
+ pick("#ask").href="https://wa.me/6287895217012?text="+encodeURIComponent(id?"Halo Agus, saya ingin bertanya tentang "+title(part).toLowerCase()+" "+part[2]+". Apakah tersedia?":"Hi Agus, is the "+part[2]+" "+title(part).toLowerCase()+" available?");
  const lens=pick(".lens");lens.style.backgroundPosition=Math.min(100,Math.max(0,(part[0]*6-50)/5))+"% "+Math.min(100,Math.max(0,(part[1]*4-50)/3))+"%";
  pick('.kind').textContent='0'+(i+1)+' / 06   ·   '+(i<4?(id?'Terpasang':'Installed'):(id?'Rekomendasi':'Suggested upgrade'));
  pick('h3').textContent=title(part);
@@ -207,3 +208,16 @@ showPart(0,false);
 const bikePhoto=plate.querySelector("img");
 function fillLens(){pick(".lens").style.backgroundImage="url(megapro.webp)"}
 if(bikePhoto.complete)fillLens();else bikePhoto.addEventListener("load",fillLens,{once:true});
+const loader=new IntersectionObserver(([entry])=>{
+ if(!entry.isIntersecting)return;
+ loader.disconnect();
+ const fallback=()=>{pick('#view3').hidden=true;pick('#view3').style.display='none';pick('.caption span').textContent='';pick('.caption span').removeAttribute('data-id')};
+ function loadScript(src,done){
+ const script=document.createElement('script');script.src=src;script.onload=done;script.onerror=fallback;
+ document.head.append(script)
+ }
+ if(document.createElement('canvas').getContext('webgl2')||document.createElement('canvas').getContext('webgl')){
+ loadScript('three.min.js',()=>loadScript('viewer.js',()=>{if(!pick('.model'))fallback()}))
+ }else fallback()
+},{rootMargin:'600px'});
+loader.observe(project);
