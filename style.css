@@ -62,3 +62,4 @@ html{scroll-behavior:smooth}
 #vision p{border-top:1px solid #ecc89755;padding-top:24px;margin:0;max-width:none;line-height:1.8}
 @media(max-width:800px){#vision{grid-template-columns:minmax(0,500px);gap:48px}}
 @media(max-width:400px){nav{font-size:12px;gap:2.6vw}header img{width:34px}}
+@media(max-height:520px) and (orientation:landscape){#home .intro h1{font-size:14svh}#home .intro{margin-top:auto;margin-bottom:auto;transform:translateY(-9px)}}

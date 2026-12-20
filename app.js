@@ -26,37 +26,127 @@ language.onclick=()=>{
 const reduce=matchMedia('(prefers-reduced-motion:reduce)');
 const sand=document.querySelector('#sand'),brush=sand.getContext('2d');
 let homeVisible=false,sandFrame,prev=0,time=0;
-const grains=Array.from({length:360},()=>[Math.random(),Math.random(),Math.random(),Math.random()]);
-const haze=document.createElement('canvas');haze.width=256;haze.height=48;
-const fog=haze.getContext('2d');fog.scale(128,24);
-const fade=fog.createRadialGradient(1,1,0,1,1,1);fade.addColorStop(0,'rgba(255,235,190,.42)');fade.addColorStop(1,'rgba(255,228,174,0)');fog.fillStyle=fade;fog.fillRect(0,0,2,2);
-function size(){sand.width=Math.min(1600,Math.round(sand.clientWidth*Math.min(2,devicePixelRatio)));sand.height=Math.round(sand.width*sand.clientHeight/sand.clientWidth)}
-size();new ResizeObserver(size).observe(sand);
+// Project the original dune crests into the visible part of the cover image.
+const tau=2*Math.PI, sin=Math.sin, wrap=n=>n-Math.floor(n);
+const ridge=[[0,.838],[.15,.806],[.29,.784],[.43,.78],[.56,.758],[.7,.723],[.82,.698],[1,.744]];
+const haze=document.createElement('canvas');haze.width=256;haze.height=56;
+const fog=haze.getContext('2d');
+fog.scale(128,28);
+const fade=fog.createRadialGradient(1,1,0,1,1,1);
+fade.addColorStop(0,'#ffefccaa');fade.addColorStop(.46,'#ffdfa566');fade.addColorStop(1,'#ffe4ac00');
+fog.fillStyle=fade;fog.fillRect(0,0,2,2);
+const grains=Array.from({length:570},()=>[Math.random(),Math.random(),Math.random(),Math.random()]);
+const camel=new Path2D('M-40 -42 Q-44 -55 -33 -60 C-17 -63 -15 -85 -2 -81 C10 -80 10 -63 23 -62 Q34 -62 37 -51 C49 -49 43 -82 55 -87 L54 -94 L60 -89 L65 -90 Q71 -91 74 -84 L82 -80 Q84 -74 78 -74 L65 -76 C54 -68 64 -32 36 -33 Q30 -25 20 -31 C5 -29 -4 -24 -24 -34 Q-36 -28 -40 -42Z');
+const robe=new Path2D('M-8 -66 Q-1 -71 7 -66 L10 -51 L6 -45 L12 -14 L1 -12 L-4 -14 L-17 -12 L-9 -43 L-12 -57Z');
+const scarf=new Path2D('M-8 -69 L-7 -77 Q-5 -85 4 -82 L9 -77 L8 -73 L10 -71 L7 -68 L4 -67 L5 -63 L-6 -64 L-16 -56Z');
+let w,h,fullH,fullW,left,base,unit;
+function size(){
+ const ratio=Math.min(devicePixelRatio,2,1920/sand.clientWidth);
+ w=sand.width=Math.round(sand.clientWidth*ratio);
+ h=sand.height=Math.round(sand.clientHeight*ratio);
+ const sceneH=sand.parentElement.clientHeight*ratio;
+ fullH=Math.max(sceneH,w*941/1672);fullW=fullH*1672/941;
+ left=(w-fullW)*(matchMedia('(max-aspect-ratio:1/1)').matches?.86:.69);
+ base=h-(sceneH+fullH)/2;
+ unit=Math.max(19*ratio,Math.min(53*ratio,sceneH*.059))/90;
+ paint();
+}
+function crest(x){
+ const u=Math.max(0,Math.min(1,(x-left)/fullW));
+ let i=1;while(i<ridge.length-1 && u>ridge[i][0])i++;
+ const [x1,y1]=ridge[i-1],[x2,y2]=ridge[i];
+ return base+fullH*(y1+(y2-y1)*(u-x1)/(x2-x1));
+}
+function track(x){
+ return h*(.69-.075*x/w+.016*sin(x/w*7));
+}
+function line(width,...points){
+ brush.lineWidth=width;brush.beginPath();brush.moveTo(points[0],points[1]);
+ for(let i=2;i<points.length;i+=2)brush.lineTo(points[i],points[i+1]);
+ brush.stroke();
+}
+// During stance the foot travels backwards at the same speed as the body advances.
+function leg(x,phase,human,hind,bob,dy){
+ const a=wrap(phase),swing=Math.max(0,(a-.6)/.4);
+ const stride=human?34:54;
+ const dx=stride*(a<.6?.3-a:-.3+.6*swing*swing*(3-2*swing));
+ const lift=sin(Math.PI*swing)*(human?6:9);
+ const knee=x+dx*.48+(hind?-1:1)*(3+lift*.75);
+ const foot=x+dx;
+ const y=dy-lift-bob;
+ line(human?5:7,x,-41,knee,-23-lift*.48);
+ line(human?4:3.4,knee,-23-lift*.48,foot-1,y-6,foot,y-2);
+ line(3.5,foot-1,y-1,foot+4,y-1);
+}
+function caravan(){
+ const c=brush,dist=time*34;
+ const x=wrap(.44+dist/(w/unit+330))*(w+330*unit)-170*unit;
+ const lead=x+142*unit;
+ const step=dist/54,walk=dist/34;
+ const bob=1.7*sin(2*tau*step),rise=1.5*sin(2*tau*walk);
+ const y=track(x),ly=track(lead);
+ const ink='#57381f';
+ c.save();c.lineCap='round';c.lineJoin='round';
+ for(const [xx,yy,span] of [[x,y,62],[lead,ly,26]]){
+  c.save();c.translate(xx,yy);c.scale(unit,unit);
+  c.fillStyle='#65391255';c.beginPath();c.ellipse(13,1,span,3.7,.03,0,tau);c.fill();c.restore();
+ }
+ c.globalAlpha=.92;
+ c.save();c.translate(x,y);c.scale(unit,unit);
+ c.strokeStyle=ink;c.lineWidth=1.35;c.beginPath();c.moveTo(76,-76+bob);
+ c.quadraticCurveTo(95,-40+sin(walk*tau)*2,123,(ly-y)/unit-51+rise);c.stroke();
+ c.translate(0,bob);
+ for(let i=0;i<4;i++){
+  const hind=i%2===0,px=hind?-32:28;
+  c.strokeStyle=i<2?'#795034':ink;
+  leg(px+(i<2?-2:2),step+(i<2?.5:0)+(hind?0:.16),false,hind,bob,(track(x+px*unit)-y)/unit);
+ }
+ c.fillStyle=ink;c.fill(camel);
+ c.strokeStyle=ink;line(2.6,-35,-56,-44,-49,-48+sin(step*tau)*3,-29);
+ line(4,-48+sin(step*tau)*3,-29,-50+sin(step*tau)*3,-24);
+ c.strokeStyle='#b4783e';line(2,70,-86,68,-77);
+ c.restore();
+ c.translate(lead,ly);c.scale(unit,unit);c.translate(0,rise);
+ c.strokeStyle=ink;c.fillStyle=ink;
+ leg(0,walk,true,false,rise,0);leg(0,walk+.5,true,false,rise,0);
+ c.fill(robe);c.fill(scarf);
+ line(5,-6,-60,-13,-49,-19,-51);
+ line(4,5,-60,10,-47,17+sin(tau*walk)*7,-42);
+ line(2.5,-6,-75,-17,-71,-25,-73+sin(walk*tau)*2);
+ c.restore();
+}
+function drift(front){
+ const c=brush;
+ for(let i=0;i<18;i++){
+  const u=wrap(.618*i+time*(.043+.008*(i%5)));
+  const x=w*(u*1.68-.34),spread=front?.22:.13;
+  const gust=.5+.5*sin(time*1.5+i*9);
+  const y=crest(x)+h*(front?.16:-.02)+h*.035*sin(i+time*1.8)-gust*h*.04;
+  c.globalAlpha=(front?.13:.23)+gust*.27;
+  c.drawImage(haze,x-.34*w,y-spread*h/2,w*.68,spread*h);
+ }
+}
+function paint(){
+ const c=brush;c.clearRect(0,0,w,h);drift(false);c.globalAlpha=1;caravan();drift(true);
+ c.fillStyle='#fff0c8';
+ for(let i=0;i<(w<900?320:570);i++){
+  const [a,b,d,e]=grains[i],u=wrap(a+time*(.06+.17*d)+.014*sin(time*2+e*8));
+  const x=u*w,y=crest(x)+h*(b*b*.45-.09+.046*sin(time*2+e*12+u*10));
+  c.globalAlpha=(.15+e*.58)*sin(u*Math.PI);
+  c.fillRect(x,y,1+d*w*.0018,.6+d*.95);
+ }
+ c.globalAlpha=1;
+}
 function wind(t){
  sandFrame=requestAnimationFrame(wind);
  if(t-prev<30)return;
- time+=Math.min(60,t-prev)/1000;prev=t;
- const w=sand.width,h=sand.height;
- brush.clearRect(0,0,w,h);
- for(let i=0;i<24;i++){
-  const x=((i*.371+time*(.05+.009*(i%4)))%1)*1.7-.35;
-  const y=.62-.26*x+.06*Math.sin(i*7+time*1.2)+.16*(i%3-1);
-  brush.globalAlpha=.32+.22*Math.sin(i+time);
-  brush.drawImage(haze,w*(x-.32),h*(y-.09),w*.64,h*.18);
- }
- brush.fillStyle='#fff1c8';
- for(const [a,b,c,d] of grains){
-  const x=(a+time*(.075+c*.15))%1;
-  const y=.55-.21*x+.47*(b-.34)+.045*Math.sin(time*3+d*30+x*8);
-  brush.globalAlpha=(.28+.62*d)*Math.sin(x*Math.PI);
-  brush.fillRect(x*w,y*h,1+c*3,.7+d*1.35);
- }
+ time+=Math.min(t-prev,60)/1000;prev=t;paint();
 }
 function sync(){
  cancelAnimationFrame(sandFrame);
  if(homeVisible&&!reduce.matches&&!document.hidden)sandFrame=requestAnimationFrame(wind);
 }
-document.addEventListener('visibilitychange',sync);
-reduce.addEventListener('change',sync);
+size();new ResizeObserver(size).observe(sand);
+document.addEventListener('visibilitychange',sync);reduce.addEventListener('change',sync);
 new IntersectionObserver(([e])=>{homeVisible=e.isIntersecting;sync()}).observe(sand);
 new IntersectionObserver(([e])=>{if(e.isIntersecting)e.target.classList.add('written')}).observe(document.querySelector('.signature'));
