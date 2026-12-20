@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#061a25">
+<title>Agus Najib — Personal Portfolio</title>
+<link rel="icon" href="an.svg">
+<link rel="stylesheet" href="style.css">
+<body>
+<main>
+<div id="sky"></div><div id="dust" aria-hidden="true"></div>
+<header>
+<a href="./" aria-label="Agus Najib"><img src="an.svg" width="60" height="54" alt="AN"></a>
+<nav><button data-panel="profile" data-id="Profil">Profile</button><button data-panel="contact" data-id="Kontak">Contact</button>
+<button id="language" aria-label="Bahasa Indonesia">ID</button></nav>
+</header>
+<section>
+<div class="label" data-id="Portofolio pribadi">Personal portfolio</div>
+<h1>Agus<br><i>Najib</i></h1>
+<button class="cta" data-panel="profile"><span data-id="Lihat profil">Explore profile</span><b>↗</b></button>
+</section>
+<footer><div class="social"></div><span>© 2026 AGUS NAJIB</span></footer>
+</main>
+<dialog id="profile" aria-labelledby="name">
+<form method="dialog"><button aria-label="Close">×</button></form>
+<img src="an.svg" alt="AN" width="95">
+<div class="label" data-id="Profil">Profile</div>
+<h2 id="name">Agus Najib</h2>
+<p data-id="Selamat datang di halaman pribadi saya. Di sini kamu bisa menemukan profil dan tautan sosial saya.">Welcome to my personal page. Here you’ll find my profile and social links.</p>
+<button class="cta" data-panel="contact"><span data-id="Kontak">Contact</span><b>↗</b></button>
+</dialog>
+<dialog id="contact" aria-labelledby="connect">
+<form method="dialog"><button aria-label="Close">×</button></form>
+<div class="label">Agus Najib</div>
+<h2 id="connect" data-id="Kontak">Contact</h2>
+<div class="social"></div>
+<p id="notice" data-id="Tautan kontak belum tersedia.">Contact links are coming soon.</p>
+</dialog>
+<script src="app.js"></script>
+</body></html>
