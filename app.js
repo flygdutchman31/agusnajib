@@ -150,3 +150,60 @@ size();new ResizeObserver(size).observe(sand);
 document.addEventListener('visibilitychange',sync);reduce.addEventListener('change',sync);
 new IntersectionObserver(([e])=>{homeVisible=e.isIntersecting;sync()}).observe(sand);
 new IntersectionObserver(([e])=>{if(e.isIntersecting)e.target.classList.add('written')}).observe(document.querySelector('.signature'));
+
+const parts=[
+ [23.4,64,'PJR','Exhaust','Knalpot','A brushed metal silencer with a short, angled outlet.','Tabung knalpot berwarna perak dengan ujung pendek yang sedikit menanjak.'],
+ [29,49,'Honda Tiger','Rear shocks','Sok belakang','Original Honda Tiger shocks with black springs.','Sok belakang bawaan Honda Tiger dengan per berwarna hitam.'],
+ [12,76,'TK Racing','Rims','Pelek','Original black TK Racing rims with wire spokes.','Pelek TK Racing orisinal berwarna hitam dengan jari-jari logam.'],
+ [81,63,'Brembo','Front brake','Rem depan','An original Brembo front brake paired with a disc.','Rem depan Brembo orisinal dengan sistem cakram.'],
+ [93,73,'Michelin','Tires','Ban','A brand to consider for a future tire change. Check rim size before choosing a model.','Pilihan merek untuk penggantian ban berikutnya. Sesuaikan ukurannya dengan pelek.'],
+ [68,19,'Domino','Grips','Grip setang','A grip option for a future build. Check the handlebar and throttle tube dimensions.','Pilihan grip untuk pengembangan berikutnya. Sesuaikan dengan ukuran setang dan selongsong gas.']
+];
+const project=document.querySelector('#project'),plate=project.querySelector('.plate');
+const pick=s=>project.querySelector(s);
+let selected=0,settle;
+function tilt(x,y){
+ plate.style.setProperty('--rx',(50-y)*.085+'deg');
+ plate.style.setProperty('--ry',(x-50)*.092+'deg');
+}
+function showPart(i,motion=true){
+ selected=i;
+ const id=document.documentElement.lang==='id',part=parts[i];
+ const title=p=>p[id?4:3];
+ const lens=pick(".lens");lens.style.backgroundPosition=Math.min(100,Math.max(0,(part[0]*6-50)/5))+"% "+Math.min(100,Math.max(0,(part[1]*4-50)/3))+"%";
+ pick('.kind').textContent='0'+(i+1)+' / 06   ·   '+(i<4?(id?'Terpasang':'Installed'):(id?'Rekomendasi':'Suggested upgrade'));
+ pick('h3').textContent=title(part);
+ pick('.brand').textContent=part[2];
+ pick('.info p').textContent=part[id?6:5];
+ project.querySelectorAll('[data-part]').forEach(el=>{
+  const n=Number(el.dataset.part);
+  el.setAttribute('aria-pressed',String(i===n));
+  el.setAttribute('aria-label',title(parts[n])+' · '+parts[n][2]);
+  if(el.classList.contains('choice'))el.textContent=title(parts[n]);
+ });
+ if(motion&&!reduce.matches){
+  clearTimeout(settle);tilt(part[0],part[1]);
+  settle=setTimeout(()=>tilt(50,50),850);
+  pick('.info').animate([{opacity:.45,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:220});
+ }
+}
+parts.forEach(([x,y],i)=>{
+ for(const type of ['pin','choice']){
+  const button=document.createElement('button');
+  button.className=type;button.dataset.part=i;
+  if(type==='pin'){button.style.left=x+'%';button.style.top=y+'%'}
+  button.onclick=()=>showPart(i);
+  pick(type==='pin'?'.pins':'.choices').append(button);
+ }
+});
+plate.parentElement.addEventListener('pointermove',e=>{
+ if(e.pointerType!=='mouse'||reduce.matches)return;
+ const r=plate.parentElement.getBoundingClientRect();
+ tilt((e.clientX-r.left)*100/r.width,(e.clientY-r.top)*100/r.height);
+});
+plate.parentElement.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')tilt(50,50)});
+language.addEventListener('click',()=>showPart(selected,false));
+showPart(0,false);
+const bikePhoto=plate.querySelector("img");
+function fillLens(){pick(".lens").style.backgroundImage="url(megapro.webp)"}
+if(bikePhoto.complete)fillLens();else bikePhoto.addEventListener("load",fillLens,{once:true});
